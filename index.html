@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cibio — Research Group page · canvas pill effect on every coloured shape (C 04)</title>
+<style>
+
+:root{--mint:#e6fff8;--blue:#002490;--lime:#bde885;--yellow:#e8dc82;--sky:#e2eef9;--purple:#c16ddd;--pd:#3a1450}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-width:1440px;font-family:'Cibio',system-ui,sans-serif;font-size:16px;line-height:1.3;color:var(--blue);background:var(--mint);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.zone{position:relative;isolation:isolate}
+canvas.fxc{position:absolute;z-index:1;pointer-events:none}
+.fx{position:relative;z-index:2;background:transparent}
+.fx.bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.im{position:relative;z-index:0;background-size:cover;background-position:center;overflow:hidden}
+.zone:has(.fx.bg) .im{z-index:2}
+.im.circle{border-radius:50%}
+.im.hex{clip-path:polygon(25% 6.7%,75% 6.7%,100% 50%,75% 93.3%,25% 50%,0 50%);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.t{position:relative;z-index:2}
+.wrap{padding:0 24px}
+/* shapes */
+.pill{display:inline-flex;align-items:center;height:35px;padding:0 18px;font-size:24px;line-height:1;white-space:nowrap}
+.pill.s{height:28px;font-size:16px;padding:0 14px;color:#fff}
+.box{display:inline-block;padding:10px 16px 12px}
+.outline{border:1px solid currentColor;display:inline-flex;align-items:center;background:none;position:relative;z-index:2}
+.ol-pill{border-radius:99px;height:18px;padding:0 8px;font-size:11px;letter-spacing:.02em;text-transform:uppercase}
+.ol-box{padding:1px 6px;font-size:11px;text-transform:uppercase}
+.mono{font-size:11px;text-transform:uppercase;letter-spacing:.02em}
+/* header */
+#hdr{position:fixed;left:0;top:0;width:100%;height:90px;z-index:50;pointer-events:none}
+#hdr .in{position:absolute;inset:0}
+#hdr .fx,#hdr .logo{pointer-events:auto}
+#hdr .logo{position:absolute;left:24px;top:15px;width:95px;height:60px;z-index:2;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px}
+#hdr .logo svg{position:absolute;inset:0;z-index:-1}
+#hdr .bar{position:absolute;left:117px;top:25px;height:40px;padding:0 24px;display:flex;gap:34px;align-items:center;font-size:18px;color:#fff}
+#hdr .mini{position:absolute;top:33px;height:25px;padding:0 9px;display:flex;align-items:center;font-size:17px;color:#fff}
+/* hero */
+#hero{height:622px;overflow:visible}
+#hero .photo{position:absolute;left:0;top:0;width:100%;height:560px}
+#hero .strip{position:absolute;left:0;top:560px;width:100%;height:62px;display:flex;align-items:center;gap:40px;padding:0 24px;font-size:11px;text-transform:uppercase}
+#hero .ttl{position:absolute;left:24px;top:72px;display:flex;flex-direction:column;align-items:flex-start;color:#fff}
+#hero .ttl .box{padding:4px 8px 6px;line-height:1.05}
+#hero .poster{position:absolute;left:936px;top:305px;width:330px;height:330px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:2}
+#hero .poster i{width:0;height:0;border-left:41px solid var(--blue);border-top:23px solid transparent;border-bottom:23px solid transparent}
+/* intro */
+#intro{height:437px;padding:24px}
+#intro .by{position:absolute;left:24px;top:60px;width:700px;font-size:26px;line-height:1.2}
+#intro .ds{position:absolute;left:24px;top:210px;width:690px;font-size:16px;line-height:1.35}
+#intro .kw{position:absolute;left:24px;top:342px;display:flex}
+#intro .kw .pill{height:35px;font-size:25px;padding:0 15px}
+#intro .pers{position:absolute;left:936px;top:20px;width:260px}
+#intro .pers .im{width:260px;height:260px}
+#intro .pers b{display:block;font-weight:400;font-size:28px;margin-top:10px}
+/* team */
+#team{height:1649px;margin-top:0}
+#team .lab{position:absolute;left:24px;top:-34px}
+#team .lab .pill{height:34px;font-size:30px;color:#4a1a63}
+#team .rows{position:absolute;left:24px;top:60px;color:#2c0f3e}
+#team .fl{display:flex;gap:8px;margin-bottom:76px}
+#team .gh{display:inline-block;border:1px solid currentColor;padding:2px 12px;font-size:27px;margin-bottom:14px}
+#team .pr{display:flex;gap:0}
+#team .pc{width:236px}
+#team .pc .im{width:236px;height:236px}
+#team .pc .n{font-size:26px;line-height:1.05;margin-top:12px}
+#team .pc .r{font-size:15px;line-height:1.2}
+/* topics */
+#topics{height:1159px}
+#topics .lab{position:absolute;left:24px;top:24px}
+#topics .lab .pill{background:none;color:#fff;font-size:30px;height:34px}
+#topics .rule{position:absolute;left:0;right:0;top:58px;height:1px;background:var(--blue);opacity:.8;z-index:2}
+#topics .g{position:absolute;left:24px;right:24px;top:86px;display:grid;grid-template-columns:1fr 1fr;row-gap:44px}
+#topics .c .im{width:352px;height:352px}
+#topics .c .box{font-size:44px;line-height:1.05;padding:8px 16px 10px;color:#fff;width:236px}
+#topics .c .row{display:flex;align-items:flex-start}
+#topics .c .row .ol-pill{margin-left:8px;margin-top:2px;font-size:11px}
+#topics .c p{margin:12px 0 0;font-size:19px;line-height:1.15;max-width:360px}
+/* projects */
+#proj{height:682px}
+#proj .lab{position:absolute;left:24px;top:24px;display:flex;align-items:center;gap:6px}
+#proj .lab .pill{color:#fff;font-size:30px;height:34px}
+#proj .rule{position:absolute;left:0;right:0;top:58px;height:1px;background:var(--blue);z-index:2}
+#proj .g{position:absolute;left:24px;right:24px;top:84px;display:grid;grid-template-columns:1fr 1fr;column-gap:46px}
+#proj .c .im{height:392px}
+#proj .c .box{font-size:29px;line-height:1.1;padding:6px 12px 8px;color:#fff;max-width:570px}
+#proj .c .tg{display:flex;gap:6px;margin-top:6px}
+#proj .c p{margin:30px 0 0;font-size:18px}
+/* publications */
+#pubs{height:381px}
+#pubs .lab{position:absolute;left:24px;top:24px}
+#pubs .lab .pill{color:#fff;font-size:30px;height:34px}
+#pubs .rule{position:absolute;left:0;right:0;top:58px;height:1px;background:var(--blue);z-index:2}
+#pubs .it{position:absolute;left:24px;font-size:26px;line-height:1.1}
+#pubs .it .ol{display:inline-block;border:1px solid var(--blue);padding:4px 10px 6px}
+#pubs .it small{display:block;margin-top:20px;font-size:15px;line-height:1.2}
+/* news */
+#news{height:1521px}
+#news .lab{position:absolute;left:24px;top:24px}
+#news .lab .pill{color:#fff;font-size:30px;height:34px}
+#news .rule{position:absolute;left:0;right:0;top:58px;height:1px;background:#14934b;z-index:2}
+#news .g{position:absolute;left:24px;right:24px;top:90px;display:grid;grid-template-columns:1fr 1fr;column-gap:24px;row-gap:46px}
+#news .c .im{height:380px}
+#news .c .row{display:flex;align-items:flex-start;justify-content:space-between}
+#news .c .box{font-size:30px;line-height:1.05;padding:6px 12px 8px;color:#fff;max-width:540px}
+#news .c .tg{display:flex}
+#news .c p{margin:30px 0 0;font-size:17px;line-height:1.28}
+/* footer */
+#foot{height:881px}
+#foot .tab{position:absolute;height:63px;border-radius:99px;display:flex;align-items:center;padding:0 22px;font-size:48px}
+#foot .body{position:absolute;width:480px;padding:14px 22px;height:300px}
+#foot .body h3{margin:0 0 4px;font-weight:400;font-size:28px}
+#foot .body p{margin:4px 0;font-size:17px;line-height:1.2}
+#foot .body .mono{border:1px solid currentColor;padding:1px 6px;display:inline-block;margin-bottom:6px}
+#foot .bp{position:absolute;left:0;right:0;top:350px;height:225px;color:#1b7fd8}
+#foot .bp b{position:absolute;left:24px;top:84px;font-weight:400;font-size:42px}
+#foot .bp p{position:absolute;left:226px;top:22px;width:420px;font-size:17px;line-height:1.18;margin:0}
+#foot .base{position:absolute;left:0;right:0;top:575px;height:306px;font-size:16px}
+#foot .base .st{position:absolute;left:24px;top:28px;width:157px;height:96px;color:#bde885;font-size:40px;display:flex;align-items:center;justify-content:center}
+#foot .base .ad{position:absolute;left:24px;top:150px;line-height:1.25}
+#foot .base .fo{position:absolute;left:376px;top:60px}
+#foot .base .sub{position:absolute;left:590px;top:56px;right:24px;height:54px;border:1px solid var(--blue);border-radius:99px;display:flex;align-items:center;justify-content:center;z-index:2}
+#foot .base .lk{position:absolute;left:330px;top:190px;display:flex;gap:44px;font-size:17px}
+/* hud */
+#hud{position:fixed;right:12px;bottom:12px;z-index:1000;width:250px;background:#111;color:#eee;font:12px/1.4 system-ui,sans-serif;padding:10px 12px;border-radius:10px;box-shadow:0 4px 24px rgba(0,0,0,.4)}
+#hud label{display:flex;gap:6px;align-items:center;margin:2px 0}
+#hud label span{width:74px;flex:none;opacity:.7}
+#hud input[type=range]{flex:1;min-width:0}
+#hud button{font:inherit;background:var(--lime);color:#111;border:0;border-radius:99px;padding:3px 10px;cursor:pointer;margin:4px 4px 0 0}
+#hud pre{margin:6px 0 0;white-space:pre-wrap;font:11px ui-monospace,monospace}
+body.nofx canvas.fxc{display:none}
+</style></head><body>
+<div id="hdr"><canvas class="fxc" id="hc"></canvas><div class="in">
+ <a class="logo" href="#"><svg viewBox="0 0 95 60" width="95" height="60"><path d="M6 20 L58 2 L92 20 L74 56 L34 48 L2 40Z" fill="#002490"/></svg>cibio</a>
+ <div class="bar fx pill-shape" data-c="blue" data-r="pill"><span>Center</span><span>Research</span><span>Education</span><span>Advanced Training</span></div>
+ <a class="mini fx" data-c="blue" data-r="pill" style="left:611px">bioPolis</a>
+ <a class="mini fx" data-c="blue" data-r="pill" style="left:693px">Search</a>
+ <a class="mini fx" data-c="blue" data-r="pill" style="left:769px">EN</a>
+</div></div>
+
+<main id="page">
+<section class="zone" id="hero">
+ <div class="im photo" data-tex="meadow"></div>
+ <div class="ttl">
+  <span class="fx box" data-c="blue" style="font-size:54px">RGA</span>
+  <span class="fx box" data-c="blue" style="font-size:42px">Research Group</span>
+  <span class="fx box" data-c="blue" style="font-size:42px">Name</span>
+  <span class="fx box" data-c="blue" style="font-size:16px;padding:3px 8px 4px">Research Line Title</span>
+ </div>
+ <div class="poster fx" data-c="yellow" data-r="circle"><i></i><span class="outline ol-pill">About research group →</span></div>
+ <div class="strip"><b style="font-weight:400">1 2 3</b><span>Image caption (optional) · Photo: Name Surname</span></div>
+</section>
+
+<section class="zone" id="intro">
+ <span class="outline ol-pill" style="position:absolute;left:24px;top:22px">← All research groups</span>
+ <div class="by t"><b style="font-weight:400">Byline (bold): one sentence, written in third person, active voice; informs on the group’s field of research and major aims, written for a non-specialist audience; 15–40 words.</b></div>
+ <div class="ds t">Description (dropdown, not bold): A less restrictive style may be used here, up to three paragraphs (150–300 words), written in first person and a clear, professional tone. The text should initially cover the research group’s broader mission and approaches, its institutional context and international collaborations, also beyond research (conservation, policy, outreach), and major achievements.</div>
+ <div class="kw"><span class="fx pill" data-c="kw1" data-r="pill" style="color:#fff">Keyword</span><span class="fx pill" data-c="kw2" data-r="pill" style="color:#0d3b12">Long Keyword</span><span class="fx pill" data-c="kw3" data-r="pill" style="color:#fff">Keyword</span></div>
+ <div class="pers"><div class="im circle" data-tex="portrait" data-seed="1"></div><b class="t">Ana P. Coelho</b><span class="t">Junior Researcher<br>bioDeserts</span></div>
+</section>
+
+<section class="zone" id="team">
+ <div class="fx bg" data-c="purple"></div>
+ <div class="lab"><span class="fx pill" data-c="purple" data-r="pill">research group team</span></div>
+ <div class="rows">
+  <div class="fl"><span class="outline ol-pill" style="background:rgba(60,20,90,.35)">All</span><span class="outline ol-pill">Group leaders</span><span class="outline ol-pill">Researchers</span><span class="outline ol-pill">Students</span></div>
+  <div style="margin-bottom:60px"><span class="gh t">Group Leader(s)</span>
+   <div class="pr"><div class="pc"><div class="im circle" data-tex="portrait" data-seed="2"></div><div class="n t">André Liz</div><div class="r t">Post-Doc Researcher<br>bioDeserts</div></div><div class="pc"><div class="im hex" data-tex="portrait" data-seed="3"></div><div class="n t">Andreia Silva</div><div class="r t">Project Manager<br>bioDeserts</div></div></div></div>
+  <div style="margin-bottom:60px"><span class="gh t">Researchers</span>
+   <div class="pr" id="r1"></div></div>
+  <div><span class="gh t">Students</span>
+   <div class="pr" id="r2"></div></div>
+ </div>
+</section>
+
+<section class="zone" id="topics">
+ <div class="lab"><span class="fx pill" data-c="blue" data-r="pill">research topics</span></div><div class="rule"></div>
+ <div class="g" id="tg"></div>
+</section>
+
+<section class="zone" id="proj">
+ <div class="lab"><span class="fx pill" data-c="blue" data-r="pill">flagship projects</span><span class="outline ol-pill">View all research group projects →</span></div><div class="rule"></div>
+ <div class="g" id="pg"></div>
+</section>
+
+<section class="zone" id="pubs">
+ <div class="lab"><span class="fx pill" data-c="blue" data-r="pill">flagship publications</span></div><div class="rule"></div>
+ <div class="it t" style="top:84px"><span class="ol">Ascensão, F. et al. (2026). <i>Charting the Path Ahead: Key Research Priorities in Road Ecology</i></span><small>Road Ecology, Springer<br>2026</small></div>
+ <div class="it t" style="top:220px"><span class="ol">Batista, M. et al. (2026). <i>Morphological study of the supratrochlear foramen in Canis lupus ssp</i></span><small>Journal of Anatomy<br>2026</small></div>
+</section>
+
+<section class="zone" id="news">
+ <div class="lab"><span class="fx pill" data-c="green" data-r="pill">related news &amp; events</span></div><div class="rule"></div>
+ <div class="g" id="ng"></div>
+</section>
+
+<footer class="zone" id="foot">
+ <div class="fx bg" data-c="mint0" style="display:none"></div>
+ <div class="tab fx" data-c="yellow" data-r="pill" style="left:0;top:0;width:405px">Upcoming Events</div>
+ <div class="tab fx" data-c="yellow" data-r="pill" style="left:480px;top:13px;width:301px">Latest News</div>
+ <div class="tab fx" data-c="yellow" data-r="pill" style="left:960px;top:44px;width:355px">Open Positions</div>
+ <div class="body fx" data-c="yellow" style="left:0;top:62px"><span class="mono">Workshop</span><h3>Landscape ecology</h3><p>A toolbox to understand patterns, processes, and dynamics in rural landscapes</p><p>CIBIO Vairão<br>24 — 26 May 2027</p></div>
+ <div class="body fx" data-c="yellow" style="left:480px;top:75px"><span class="mono">Award</span><h3>BIOPOLIS Wins the 2026 Gulbenkian Heritage Prize</h3><p>3 November 2026</p><p>The rehabilitation of Quinta do Crasto, headquarters of CIBIO-BIOPOLIS, received the 2026 Gulbenkian Heritage Prize.</p></div>
+ <div class="body fx" data-c="yellow" style="left:960px;top:106px"><span class="mono">Position</span><h3>Job Title</h3><p>Applications open from:<br>5 May — 17 June 2026</p><p>[Short description of the position or item — client text.]</p></div>
+ <div class="bp fx" data-c="sky"><b>bioPolis</b><p>The mission of bioPolis is to advance biological understanding from genes to ecosystems, and to use this knowledge to address pressing societal challenges in the areas of biodiversity, the environment and sustainability.</p></div>
+ <div class="base fx" data-c="lime"><div class="st fx" data-c="blue" data-r="12">cibio</div>
+  <div class="ad t">Campus de Vairão<br>Rua Padre Armando Quintas, nº 7<br>4485-661 Vairão, Portugal</div>
+  <div class="fo t">Follow Us</div><div class="sub t">SUBSCRIBE NEWSLETTER</div>
+  <div class="lk t"><span>Privacy Policy</span><span>Quality Policy</span><span>Sustainability and Accessibility</span></div></div>
+</footer>
+</main>
+
+<div id="hud"><b>Pill effect on every shape · C 04</b>
+<label><input type="checkbox" id="fxon" checked> effect on</label>
+<label><span>Colour blur</span><input type="range" id="blur" min="0" max="30" value="10"></label>
+<label><span>Spread</span><input type="range" id="spread" min="0" max="30" value="10"></label>
+<label><span>Blob</span><input type="range" id="blob" min="0" max="20" value="10"></label>
+<label><span>Edge blur</span><input type="range" id="soft" min="0" max="10" value="3"></label>
+<label><span>Image bleed</span><input type="range" id="img" min="0" max="40" value="20"></label>
+<button id="bench">Benchmark 8 s</button><button id="hide">Hide</button><pre id="res"></pre></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const COLS={blue:'#00248f',yellow:'#e8dc82',lime:'#bde885',sky:'#e2eef9',purple:'#c16ddd',green:'#14934b',kw1:'#5565c6',kw2:'#4eae49',kw3:'#53489c',brown:'#6e3f14',olive:'#7a6a14',brown2:'#6b3a15',green2:'#4b8c1a',brown3:'#6e4c0e'};
+/* ---------- procedural placeholder images (no stock / AI imagery) ---------- */
+const PAL={meadow:['#4f8f2a','#a6c850','#d9622f','#7a2a20','#2f5a1c','#e8a14a','#6b4a3a'],
+ ochre:['#c1562b','#8a3a1c','#d98a5a','#4a5560','#2f3a44','#e8c9a8'],
+ hill:['#6aa83a','#3c7a2a','#9cc66a','#bcd4ea','#e8f0f6','#2d5a2a'],
+ sea:['#1f7f6a','#0e3a4a','#d9cfae','#7fb5a8','#2a2a2a','#5a7a8a'],
+ lab:['#e8efec','#cbd8d2','#5b7f78','#f4f6f4','#9fb5ae'],
+ eye:['#f0ead6','#c43a3a','#e8dcb4','#2a1a1a','#a07050'],
+ wasp:['#e8d83a','#d9b82a','#2a8a4a','#7a2a5a','#f0f0a0'],
+ sky:['#6f9acb','#3b6b9c','#b9cfe4','#7a7a7a','#4a4a4a'],
+ hand:['#d9a08a','#b87a62','#7a7a60','#a09a8a','#5a5a50']};
+function rnd(seed){let s=seed*9301+49297;return()=>(s=(s*16807)%2147483647)/2147483647}
+function tex(kind,w,h,seed,portrait){
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),R=rnd(seed+kind.length*13),P=PAL[kind]||PAL.lab;
+ x.fillStyle=P[0];x.fillRect(0,0,w,h);
+ x.filter='blur(18px)';
+ for(let i=0;i<46;i++){x.fillStyle=P[Math.floor(R()*P.length)];x.globalAlpha=.35+R()*.5;x.beginPath();x.ellipse(R()*w,R()*h,20+R()*w*.2,14+R()*h*.2,R()*3,0,7);x.fill()}
+ x.filter='none';x.globalAlpha=.5;
+ for(let i=0;i<260;i++){x.strokeStyle=P[Math.floor(R()*P.length)];x.lineWidth=1+R()*2;const a=R()*w,b=R()*h;x.beginPath();x.moveTo(a,b);x.lineTo(a+(R()-.5)*16,b-6-R()*26);x.stroke()}
+ x.globalAlpha=1;
+ if(portrait){x.fillStyle='#f6f6f4';x.beginPath();x.ellipse(w/2,h*1.02,w*.34,h*.34,0,Math.PI,0);x.fill();
+  x.fillStyle='#d9a98c';x.beginPath();x.ellipse(w/2,h*.4,w*.15,h*.19,0,0,7);x.fill();
+  x.fillStyle=['#5a3a22','#2a1a14','#8a6a3a'][seed%3];x.beginPath();x.ellipse(w/2,h*.31,w*.16,h*.14,0,Math.PI,0);x.fill();
+  x.fillStyle='#2f7f86';x.fillRect(w*.46,h*.66,w*.08,h*.2)}
+ return c.toDataURL('image/jpeg',.85)}
+/* ---------- build repeated content ---------- */
+const PORT=n=>`<div class="pc"><div class="im ${['','circle','hex','','hex'][n%5]}" data-tex="portrait" data-seed="${n+4}"></div><div class="n t">Name Surname</div><div class="r t">Category<br>Position</div></div>`;
+$('#r1').innerHTML=[1,2,3,4,5].map(PORT).join('');$('#r2').innerHTML=[6,7,8,9,10].map(PORT).join('');
+const TOP=[['Research topic 1','brown','eye'],['Research topic 2','olive','ochre'],['Research topic 3','brown2','meadow'],['Research topic 4','green2','hill']];
+$('#tg').innerHTML=TOP.map(t=>`<div class="c"><div class="im circle" data-tex="${t[2]}" data-seed="3"></div><div class="row"><span class="fx box" data-c="${t[1]}">${t[0].replace(' topic',' <br>topic')}</span><span class="outline ol-pill" style="color:${COLS[t[1]]}">Learn more →</span></div><p class="t" style="color:${COLS[t[1]]}">[Short description of the research topic, 1–3 sentences.]</p></div>`).join('');
+$('#pg').innerHTML=[['BGE+ – Biodiversity Genomics Europe Plus','brown','sea','Pedro Beja'],['BEAGLE – Next-generation biodiversity monitoring across terrestrial, freshwater, and marine ecosystems','olive','hand','Cátia Monteiro']].map(p=>`<div class="c"><div class="im" data-tex="${p[2]}" data-seed="5"></div><span class="fx box" data-c="${p[1]}">${p[0]}</span><div class="tg t" style="color:${COLS[p[1]]}"><span class="outline ol-box">Thematic line</span><span class="outline ol-box" style="margin-left:6px">Research group</span><span class="outline ol-pill" style="margin-left:6px">Learn more →</span></div><p class="t" style="color:${COLS[p[1]]}">Principal investigator: ${p[3]}</p></div>`).join('');
+$('#ng').innerHTML=[['Introduction to genomic data analysis','green2','hand','From raw data to variant discovery<br>28 June — 2 July 2027<br>CIBIO Vairão<br>Advanced course'],['Understanding fish behaviour and physiology','green2','sky','As key components of welfare<br>31 May — 4 June 2027<br>Online and ISA, Lisboa<br>Advanced course'],['BIOPOLIS launches the India-Portugal TwinLab at the University of Goa','brown3','wasp','University of Goa<br>2026<br>CIBIO-BIOPOLIS<br>News'],['First Ancient DNA Laboratory in Portugal Opens at BIOPOLIS','brown3','hand','Opening at BIOPOLIS<br>3 November 2026<br>CIBIO-BIOPOLIS<br>News']].map((n,i)=>`<div class="c"><div class="im" data-tex="${n[2]}" data-seed="${i+9}"></div><div class="row"><span class="fx box" data-c="${n[1]}">${n[0]}</span><span class="tg t" style="color:${COLS[n[1]]}"><span class="outline ol-box">Events</span><span class="outline ol-box">Tag</span></span></div><p class="t" style="color:${COLS[n[1]]}">${n[3]}</p></div>`).join('');
+$$('.pc .n').forEach(n=>n.classList.add('t'));
+$$('.im').forEach(e=>{const k=e.dataset.tex,w=e.dataset.w||480,h=480;e.style.backgroundImage='url('+tex(k==='portrait'?'lab':k,w,h,+(e.dataset.seed||1),k==='portrait')+')'});
+/* ---------- text colours inside shapes ---------- */
+$$('.fx.box').forEach(e=>{if(!e.style.color)e.style.color=e.dataset.c==='blue'?'#fff':'#fff'});
+$('#foot .tab').style.color='#0a2aa0';
+$$('#foot .tab,#foot .body').forEach(e=>e.style.color='#0a2aa0');
+$$('#foot .base').forEach(e=>e.style.color='#0a2aa0');
+$('#news .lab .pill').style.color='#fff';
+$('#team .lab .pill').style.color='#4a1a63';
+/* ---------- effect ---------- */
+const S={blur:10,spread:10,blob:10,soft:3,img:20,on:true};
+const flags={all:true};
+['blur','spread','blob','soft','img'].forEach(k=>$('#'+k).addEventListener('input',e=>{S[k]=+e.target.value;flags.all=true}));
+$('#fxon').addEventListener('change',e=>{S.on=e.target.checked;document.body.classList.toggle('nofx',!S.on);$$('.fx').forEach(el=>el.style.backgroundColor=S.on?'':COLS[el.dataset.c]||'');flags.all=true});
+$('#hide').onclick=()=>$('#hud').style.display='none';
+const SC=()=>Math.min(devicePixelRatio||1,1.5);
+const pd=()=>Math.ceil(S.blob*2+S.soft*3+Math.max(S.spread,S.img)+S.blur+8);
+const mk=()=>document.createElement('canvas');
+const rr=(c,x,y,w,h,r,keep)=>{r=Math.max(0,Math.min(r,w/2,h/2));if(!keep)c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+const radius=(el,w,h)=>{const r=el.dataset.r;return r==='pill'?h/2:r==='circle'?w/2:r?+r:0};
+function shapesOf(root,ox,oy){return [...root.querySelectorAll('.fx[data-c]')].map(e=>{const q=e.getBoundingClientRect();return{x:q.left-ox,y:q.top-oy,w:q.width,h:q.height,r:radius(e,q.width,q.height),col:COLS[e.dataset.c]||e.dataset.c,bg:e.classList.contains('bg'),el:e}}).filter(s=>s.w>2&&s.h>2)}
+function imgsOf(root,ox,oy){return [...root.querySelectorAll('.im')].map(e=>{const q=e.getBoundingClientRect();return{x:q.left-ox,y:q.top-oy,w:q.width,h:q.height,r:e.classList.contains('circle')?q.width/2:0}}).filter(s=>s.w>2)}
+const inter=(a,b,m)=>a.x-m<b.x+b.w&&b.x-m<a.x+a.w&&a.y-m<b.y+b.h&&b.y-m<a.y+a.h;
+const contains=(a,b)=>a.x<=b.x+1&&a.y<=b.y+1&&a.x+a.w>=b.x+b.w-1&&a.y+a.h>=b.y+b.h-1;
+/* draw one canvas: own shapes (+ foreign = bridges from another layer), images that get bleed */
+function paint(o,W,H,own,foreign,imgs){
+ const {c,off,m1c,m2c,hl}=o,s=SC(),Pd=pd(),pw=Math.ceil((W+2*Pd)*s),ph=Math.ceil((H+2*Pd)*s);
+ c.style.width=(W+2*Pd)+'px';c.style.height=(H+2*Pd)+'px';c.style.left=-Pd+'px';c.style.top=-Pd+'px';
+ for(const k of [c,off,m1c,m2c,hl])if(k.width!==pw||k.height!==ph){k.width=pw;k.height=ph}
+ const all=own.concat(foreign),x=c.getContext('2d'),o2=off.getContext('2d'),m1=m1c.getContext('2d',{willReadFrequently:true}),m2=m2c.getContext('2d'),h2=hl.getContext('2d');
+ const {blur,spread,blob,soft}=S;
+ o2.setTransform(s,0,0,s,0,0);o2.clearRect(0,0,W+2*Pd,H+2*Pd);o2.filter=blur>0?'blur('+blur+'px)':'none';
+ for(const p of all){o2.fillStyle=p.col;rr(o2,p.x+Pd-spread,p.y+Pd-spread,p.w+2*spread,p.h+2*spread,p.r+spread);o2.fill()}
+ o2.filter='none';
+ x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,pw,ph);x.globalCompositeOperation='source-over';x.drawImage(off,0,0);
+ m1.setTransform(s,0,0,s,0,0);m1.clearRect(0,0,W+2*Pd,H+2*Pd);m1.filter=blob>0?'blur('+blob+'px)':'none';m1.fillStyle='#000';
+ m1.beginPath();for(const p of all)rr(m1,p.x+Pd,p.y+Pd,p.w,p.h,p.r,true);m1.fill();m1.filter='none';
+ if(blob>0){const id=m1.getImageData(0,0,pw,ph),d=id.data;for(let i=3;i<d.length;i+=4){const v=(d[i]/255-0.42)*14+0.5;d[i]=v<0?0:v>1?255:v*255}m1.putImageData(id,0,0)}
+ m2.setTransform(1,0,0,1,0,0);m2.clearRect(0,0,pw,ph);m2.filter=soft>0?'blur('+soft+'px)':'none';m2.drawImage(m1c,0,0);m2.filter='none';
+ x.globalCompositeOperation='destination-in';x.drawImage(m2c,0,0);
+ /* image bleed: colour of shapes that touch an image, clipped to that image, under the crisp shapes */
+ if(S.img>0&&imgs.length){
+  const m=S.img+S.blur;h2.setTransform(s,0,0,s,0,0);h2.clearRect(0,0,W+2*Pd,H+2*Pd);const hs=S.img*.45;h2.filter='blur('+Math.max(2,Math.round(hs))+'px)';
+  const clip=new Path2D();let n=0;
+  for(const im of imgs){const t=own.filter(p=>!p.bg&&inter(p,im,m)&&!contains(p,im));if(!t.length)continue;
+   h2.fillStyle='#000';for(const p of t){h2.fillStyle=p.col;rr(h2,p.x+Pd-hs,p.y+Pd-hs,p.w+2*hs,p.h+2*hs,p.r+hs);h2.fill()}
+   const q=new Path2D();const r=Math.min(im.r,im.w/2,im.h/2);if(r>0){q.ellipse(im.x+Pd+im.w/2,im.y+Pd+im.h/2,im.w/2,im.h/2,0,0,7)}else q.rect(im.x+Pd,im.y+Pd,im.w,im.h);clip.addPath(q);n++}
+  h2.filter='none';
+  if(n){x.save();x.globalCompositeOperation='destination-over';x.setTransform(s,0,0,s,0,0);x.clip(clip);x.globalAlpha=.7;x.setTransform(1,0,0,1,0,0);x.drawImage(hl,0,0);x.restore()}}
+ /* foreign bodies are cut out so the lower layer's own labels and shapes show (inset 7 px: no rim) */
+ if(foreign.length){x.globalCompositeOperation='destination-out';x.setTransform(s,0,0,s,0,0);x.filter='blur(2px)';x.beginPath();for(const f of foreign)if(f.h-14>6&&f.w-14>6)rr(x,f.x+Pd+7,f.y+Pd+7,f.w-14,f.h-14,Math.max(0,f.r-7),true);x.fill();x.filter='none'}
+ x.globalCompositeOperation='source-over';
+}
+const zones=$$('.zone').map(el=>({el,vis:false,done:false,o:{c:el.querySelector('canvas.fxc')||(()=>{const c=mk();c.className='fxc';el.prepend(c);return c})(),off:mk(),m1c:mk(),m2c:mk(),hl:mk()}}));
+const io=new IntersectionObserver(es=>es.forEach(e=>{const z=zones.find(z=>z.el===e.target);z.vis=e.isIntersecting;if(z.vis&&!z.done)flags.all=true}),{rootMargin:'400px'});
+zones.forEach(z=>io.observe(z.el));
+function drawZone(z){const r=z.el.getBoundingClientRect(),own=shapesOf(z.el,r.left,r.top),imgs=imgsOf(z.el,r.left,r.top);paint(z.o,r.width,r.height,own,[],imgs);z.done=true}
+/* header: fixed layer, draws its pills + bridges to whatever passes under it */
+const H={c:$('#hc'),off:mk(),m1c:mk(),m2c:mk(),hl:mk(),sig:''};
+function drawHeader(force){
+ const hr=$('#hdr').getBoundingClientRect(),Pd=pd(),own=shapesOf($('#hdr'),hr.left,hr.top),box={x:0,y:0,w:hr.width,h:hr.height};
+ const fr=[],im=[];
+ for(const z of zones){if(!z.vis)continue;const zr=z.el.getBoundingClientRect();if(zr.bottom<-Pd||zr.top>hr.height+Pd)continue;
+  for(const s of shapesOf(z.el,hr.left,hr.top)){if(!s.bg&&inter(s,box,Pd))fr.push(s)}
+  for(const i of imgsOf(z.el,hr.left,hr.top))if(inter(i,box,Pd))im.push(i)}
+ const sig=fr.map(f=>[f.x,f.y,f.w,f.h].map(Math.round)).join(';')+'|'+im.map(f=>[f.x,f.y].map(Math.round)).join(';')+'|'+hr.width;
+ if(!force&&sig===H.sig)return;H.sig=sig;
+ /* header canvas must be wide enough: use full width but only 90 tall */
+ paint(H,hr.width,hr.height,own,fr,im)}
+let scrollF=false;addEventListener('scroll',()=>scrollF=true,{passive:true});addEventListener('resize',()=>{flags.all=true});
+let last=performance.now(),dts=[],bench=null,js=[];
+function loop(now){
+ const dt=now-last;last=now;
+ if(bench){const t=now-bench.t0;if(t<8000){const h=document.documentElement.scrollHeight-innerHeight,ph=t/8000*2,y=ph<1?ph:2-ph;scrollTo(0,y*h);scrollF=true;bench.dts.push(dt)}else{finish()}}
+ const a=performance.now();let did=false;
+ if(S.on){
+  if(flags.all){flags.all=false;did=true;zones.forEach(z=>z.done=false);H.sig=''}
+  let n=0;for(const z of zones){if(z.vis&&!z.done&&n<1){drawZone(z);n++}}
+  if(zones.some(z=>z.vis&&!z.done))flags.all=false,flags.more=true;
+  if(scrollF||did||n){scrollF=false;drawHeader(did||n>0)}}
+ if(bench)bench.js.push(performance.now()-a);
+ requestAnimationFrame(loop)}
+function finish(){const d=bench.dts.slice(2).sort((p,q)=>p-q),n=d.length,avg=d.reduce((p,q)=>p+q,0)/n,jank=d.filter(v=>v>25).length;
+ window.__bench={frames:n,avgMs:+avg.toFixed(2),p95Ms:+d[Math.floor(n*.95)].toFixed(1),maxMs:+d[n-1].toFixed(1),jankPct:+(100*jank/n).toFixed(1),scriptMs:+(bench.js.reduce((p,q)=>p+q,0)/bench.js.length).toFixed(2),fx:S.on};
+ $('#res').textContent=JSON.stringify(window.__bench,null,1);bench=null;scrollTo(0,0)}
+$('#bench').onclick=()=>{scrollTo(0,0);setTimeout(()=>{bench={t0:performance.now(),dts:[],js:[]}},300)};
+window.__startBench=()=>$('#bench').click();
+window.__drawAll=()=>{zones.forEach(z=>{z.vis=true;z.done=false})};
+document.fonts.ready.then(()=>{flags.all=true});
+addEventListener('load',()=>{flags.all=true});
+requestAnimationFrame(loop);
+})();
+</script></body></html>
